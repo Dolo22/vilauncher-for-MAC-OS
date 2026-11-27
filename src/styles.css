@@ -94,7 +94,7 @@
     user-select: none;
     overflow: hidden;
   }
-  /* Where there is no system glass (a browser, Windows 10 without Acrylic), a solid ground. */
+  /* Where there is no system glass (a browser, an old Windows), a solid ground. */
   body:not(.has-glass) {
     background: var(--color-ground);
   }
@@ -191,9 +191,21 @@
   --color-glass-thin: rgb(255 230 210 / 0.06);
 }
 
-/* On Windows the window is transparent so Mica shows; Mica is dark, so the light look needs its own solid ground. */
+/*
+ * The window is transparent so the system's material shows through: Mica on
+ * Windows 11, the sidebar material on macOS. Both are dark, so the light look
+ * paints its own solid ground on the main area instead of showing a dimmed one.
+ */
 :root[data-theme="light"] main {
   background: var(--color-ground);
+}
+
+/*
+ * macOS draws the traffic lights over the content (an overlay title bar), so
+ * the top strip leaves room for them; Windows has its own controls on the right.
+ */
+body.is-mac .drag-region {
+  padding-left: 78px;
 }
 
 @keyframes busy {

@@ -1,6 +1,6 @@
 import { Minus, Square, X } from "lucide-react"
 import { useEffect, useState } from "react"
-import { inTauri } from "@/lib/api"
+import { inTauri, platformName } from "@/lib/api"
 import { cn } from "@/lib/utils"
 
 async function win() {
@@ -11,6 +11,8 @@ async function win() {
 /** Minimise, maximise and close, drawn the way Windows 11 draws them. */
 export function WindowControls({ className }: { className?: string }) {
   const [maximized, setMaximized] = useState(false)
+  // macOS draws its own traffic lights (the window keeps its decorations there).
+  if (platformName() === "macos") return null
   useEffect(() => {
     if (!inTauri) return
     let off: (() => void) | undefined

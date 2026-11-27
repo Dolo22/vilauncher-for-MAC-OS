@@ -32,6 +32,8 @@ export function SettingsView() {
   const [args, setArgs] = useDraft(s.launch_args, (v) => void run({ type: "set_settings", patch: { launch_args: v } }))
   const [env, setEnv] = useDraft(s.extra_env, (v) => void run({ type: "set_settings", patch: { extra_env: v } }))
   const busy = snap.job.running
+  const mac = snap.brand.platform === "macos"
+  const buildTools = snap.tools?.build_tools ?? (mac ? "Xcode Command Line Tools" : "C++ build tools")
   const u = snap.updater
   return (
     <div className="h-full overflow-y-auto">
@@ -58,7 +60,7 @@ export function SettingsView() {
           <p className="text-body text-fg-3">The other settings are hidden in Screenshot mode.</p>
         ) : (
           <>
-            <Group title="Game files" description="The folder with game_scarlett_master.exe from your own copy of the game. VILauncher never downloads game files.">
+            <Group title="Game files" description="The folder with the game's own files (game_scarlett_master.exe and its archives) from your copy of the game. VILauncher never downloads game files.">
               <Row stacked label="Folder">
                 <Input value={gameDir} onChange={(e) => setGameDir(e.target.value)} placeholder="Paste the folder's path" className="font-mono text-secondary" aria-label="Game folder" />
                 <Button size="md" onClick={async () => { const d = await pickFolder("The folder with your game files"); if (d) void run({ type: "set_game_dir", path: d }) }}>
@@ -73,8 +75,8 @@ export function SettingsView() {
               </Row>
             </Group>
 
-            <Group title="Build tools" description="Projects are downloaded with Git and built with Rust and the C++ build tools, once, on this PC.">
-              <Row label={!snap.tools ? "Checking…" : snap.tools.ready ? "Git, Rust and the C++ build tools are ready" : `Missing ${snap.tools.missing.join(", ")}`} hint={snap.tools && !snap.tools.ready ? "Installs with winget; Windows asks for permission." : undefined}>
+            <Group title="Build tools" description={`Projects are downloaded with Git and built with Rust and the ${buildTools}, once, on this machine.`}>
+              <Row label={!snap.tools ? "Checking…" : snap.tools.ready ? `Git, Rust and the ${buildTools} are ready` : `Missing ${snap.tools.missing.join(", ")}`} hint={snap.tools && !snap.tools.ready ? snap.tools.install_hint : undefined}>
                 {snap.tools && !snap.tools.ready && <Button size="sm" variant="primary" disabled={busy} onClick={() => void run({ type: "install_tools" })}>Install missing tools</Button>}
                 {snap.tools?.ready && <Dot ok />}
               </Row>
@@ -109,7 +111,7 @@ export function SettingsView() {
                 {s.install_dir_custom && <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run({ type: "use_default_install_dir" })}>Use default</Button>}
               </Row>
               <Row label="Background pictures" hint="Put .jpg or .png pictures here and they show behind every project.">
-                <Button size="sm" onClick={() => void run({ type: "open", what: "backgrounds" })}><FolderOpen /> Open folder</Button>
+                <Button size="sm" onClick={() => void run({ type: "open", what: "backgrounds" })}><FolderOpen /> {mac ? "Reveal in Finder" : "Open folder"}</Button>
               </Row>
             </Group>
 

@@ -71,7 +71,7 @@ function ImportDialog({ open, onClose }: { open: boolean; onClose(): void }) {
       open={open}
       onOpenChange={(o) => !o && onClose()}
       title="Import a project"
-      description="Add a Rust project by its Git link, or a prebuilt Windows build from a ZIP."
+      description="Add a Rust project by its Git link, or a prebuilt build from a ZIP."
       footer={
         mode === "link" ? (
           <>
@@ -129,7 +129,7 @@ function ImportDialog({ open, onClose }: { open: boolean; onClose(): void }) {
           <p className="text-caption text-fg-3">GitHub, GitLab, Codeberg, Gitea or your own server.</p>
         </div>
       ) : (
-        <p className="mt-5 text-body text-fg-2">A ZIP with a Windows program and its files. Builds of VIctory (victory.exe) start with your game files; anything else starts on its own.</p>
+        <p className="mt-5 text-body text-fg-2">A ZIP with the build's program and its files. Builds of VIctory (victory) start with your game files; anything else starts on its own. A Windows program only runs on a Mac through a compatibility runner.</p>
       )}
       <div className="mt-5 flex items-start gap-3 rounded-lg border border-warn/20 bg-warn/8 px-3.5 py-3">
         <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warn" />
@@ -221,6 +221,7 @@ function SetupDialog({ repo, onClose }: { repo: string; onClose(): void }) {
   const p = allProjects(snap).find((q) => q.repo === repo)
   if (!p) return null
   const tools = snap.tools
+  const buildTools = tools?.build_tools ?? (snap.brand.platform === "macos" ? "Xcode Command Line Tools" : "C++ build tools")
   const toolsBusy = snap.job.running && !snap.job.repo
   const needTools = !p.installed && p.kind === "git"
   const needFiles = !p.standalone
@@ -257,7 +258,7 @@ function SetupDialog({ repo, onClose }: { repo: string; onClose(): void }) {
             n={1}
             done={toolsOk}
             title="Build tools"
-            detail={!tools ? "Checking for Git, Rust and the C++ build tools…" : tools.ready ? "Git, Rust and the C++ build tools are ready." : toolsBusy ? snap.job.stage : `Missing ${tools.missing.join(", ")}. Installed with winget; Windows asks for permission.`}
+            detail={!tools ? `Checking for Git, Rust and the ${buildTools}…` : tools.ready ? `Git, Rust and the ${buildTools} are ready.` : toolsBusy ? snap.job.stage : `Missing ${tools.missing.join(", ")}. ${tools.install_hint}`}
           >
             {tools && !tools.ready && (
               <Button size="sm" disabled={snap.job.running} onClick={() => void run({ type: "install_tools" })}>

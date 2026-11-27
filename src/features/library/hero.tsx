@@ -130,7 +130,7 @@ function MoreMenu({ project: p }: { project: Project }) {
         )}
         {!screenshot && (
           <MenuItem onSelect={() => void run({ type: "open", what: "project_folder", repo: p.repo })} disabled={!p.installed}>
-            <FolderOpen /> Show in folder
+            <FolderOpen /> {snap.brand.platform === "macos" ? "Show in Finder" : "Show in folder"}
           </MenuItem>
         )}
         {p.web_url && !screenshot && (

@@ -1,9 +1,13 @@
 # Antivirus flags and false positives
 
-VILauncher is a launcher: it downloads code, runs `git`, `cargo` and `winget`, starts
+VILauncher is a launcher: it downloads code, runs `git`, `cargo` and the tool installers, starts
 game executables and replaces itself when updating. Its binaries are also unsigned and
 new on every release. That mix is what heuristic engines score as suspicious even when
 nothing is wrong.
+
+On macOS the same shows up as a Gatekeeper refusal of the app or of a game build; see
+[MACOS.md](MACOS.md) for the verification steps (`codesign --verify`, `spctl --assess`,
+`shasum -a 256`).
 
 The usual result is a VirusTotal page like this:
 
@@ -20,14 +24,22 @@ The file is still worth checking once, but the flag can be removed.
 
 1. Compare the SHA-256 of your download with the digest on the GitHub release page,
    or with the one printed in the release's build log. The portable build and the
-   installer both have their own digest.
-2. Check the Authenticode signature:
+   installer both have their own digest; the macOS disk image and the updater's
+   `.app.tar.gz` have one each.
+2. On macOS, check the signature and the notarization instead:
+   ```sh
+   codesign --verify --deep --strict VILauncher.app
+   spctl --assess --type execute --verbose=4 VILauncher.app
+   ```
+   `spctl` should report `source=Notarized Developer ID` on a release built with the Apple
+   secrets; an ad-hoc signed build is not notarized, and the SHA-256 check still applies.
+3. Check the Authenticode signature (Windows):
    ```powershell
    Get-AuthenticodeSignature .\VILauncher.exe | Format-List Status, SignerCertificate
    ```
    `Status` should be `Valid` and the signer **VIPortLive team**. `NotSigned` only means
    the release predates signing or the certificate setup; the SHA-256 check still applies.
-3. Read the source. Every release is built by the public
+4. Read the source. Every release is built by the public
    [Build workflow](https://github.com/dazacode/vilauncher/actions/workflows/build.yml)
    from the tagged commit; nothing is added by hand.
 

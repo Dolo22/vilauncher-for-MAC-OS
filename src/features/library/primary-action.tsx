@@ -27,6 +27,9 @@ export function actionState(p: Project, snap: Snapshot, name: (p: Project) => st
     const other = job.repo ? allProjects(snap).find((q) => q.repo === job.repo) : undefined
     return { kind: "waiting", other: other ? name(other) : "the current job" }
   }
+  const mac = snap.brand.platform === "macos"
+  // A Windows program cannot start on a Mac as it is; point at the way out.
+  const foreign = mac && p.binary === "windows" && p.installed && p.kind !== "git"
   const needsTools = !p.installed && p.kind === "git" && !!snap.tools && !snap.tools.ready
   const needsFiles = !p.standalone && !snap.files.ok
   if (!p.installed) {
@@ -35,6 +38,7 @@ export function actionState(p: Project, snap: Snapshot, name: (p: Project) => st
   }
   if (p.update) return { kind: "update" }
   if (!p.runnable) return { kind: "nothing" }
+  if (foreign) return { kind: "setup", reason: "A Windows program: build the project from source on macOS, or run it with CrossOver or Whisky." }
   if (needsFiles) return { kind: "setup", reason: "Playing needs your own game files." }
   return { kind: "play" }
 }
