@@ -16,7 +16,7 @@ A Windows launcher for community game projects. It lists projects from [VIPortLi
 
 ## Where it came from
 
-VILauncher is a fork of [Mandyhub](https://github.com/TheGameOnAddict/mandyhub-sinkfinger) by Zettrox, redesigned and extended by the VIPortLive team. It has grown well past what Mandyhub did:
+VILauncher MAC OS is a fork of a For [Mandyhub](https://github.com/TheGameOnAddict/mandyhub-sinkfinger) by Zettrox, redesigned and extended by the VIPortLive team. It has grown well past what Mandyhub did:
 
 - Its project library is not limited to VIctory builds. Any Rust project with a Git URL, any prebuilt Windows ZIP, and any build already on your PC can be added and managed the same way.
 - It checks a project's own notes and reports for known problems, and can fix and verify many of them (see [Features](#features)).
